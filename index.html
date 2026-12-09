@@ -586,6 +586,17 @@ details.lv-sub > summary { color: var(--ink-2); }
 </style>
 
 
+<style id="side-hide-css">
+#sideShow { display: none; }
+@media (min-width: 961px) {
+  .app.side-hid { grid-template-columns: minmax(0, 1fr); }
+  .app.side-hid .side { display: none; }
+  #sideShow { position: fixed; top: 0.8rem; left: 0.8rem; z-index: 20; font-family: var(--f-sc); font-size: 0.85rem; color: var(--brown); background: var(--paper-2); border: 1px solid var(--rule); border-radius: 8px; padding: 0.35rem 0.75rem; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.12); }
+  .app.side-hid #sideShow { display: block; }
+  .app.side-hid main .page { padding-top: 2.6rem; }
+}
+@media (max-width: 960px) { #sideHide { display: none; } }
+</style>
 </head>
 <body>
 <div class="app" id="app">
@@ -609,8 +620,10 @@ details.lv-sub > summary { color: var(--ink-2); }
       <button type="button" id="larger" aria-label="Larger text">A+</button>
       <button type="button" id="theme">Night</button>
       <button type="button" id="editBtn" hidden>Edit</button>
+      <button type="button" id="sideHide" aria-controls="side" aria-expanded="true" title="Hide the contents for a full-width page">« Hide</button>
     </div>
   </aside>
+  <button type="button" id="sideShow" aria-controls="side" title="Show the contents">☰ Contents</button>
   <div class="scrim" id="scrim"></div>
   <main id="main"><div class="page" id="page"></div></main>
   <button type="button" id="backFab" class="back-fab" aria-label="Back to the previous page" hidden>‹ Back</button>
@@ -2430,5 +2443,16 @@ details.lv-sub > summary { color: var(--ink-2); }
 })();
 </script>
 
+<script id="side-hide-js">
+(() => {   // wide screens: fold the contents sidebar away for a full-width page, and bring it back
+  const app = document.getElementById("app"), KEY = "vc-side-hid";
+  const get = () => { try { return localStorage.getItem(KEY) === "1"; } catch (e) { return false; } };
+  const set = (v) => { try { localStorage.setItem(KEY, v ? "1" : "0"); } catch (e) {} };
+  const show = (hid) => { app.classList.toggle("side-hid", hid); const b = document.getElementById("sideHide"); if (b) b.setAttribute("aria-expanded", String(!hid)); };
+  show(get());
+  document.getElementById("sideHide").addEventListener("click", () => { show(true); set(true); document.getElementById("sideShow").focus(); });
+  document.getElementById("sideShow").addEventListener("click", () => { show(false); set(false); });
+})();
+</script>
 </body>
 </html>
